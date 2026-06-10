@@ -1,49 +1,104 @@
+# from flask import Flask, jsonify, request
+# from bank import Bank 
+# app = Flask(__name__)
+# bank = Bank()
 
+# @app.route('/')
+# def demo():
+#     return "Server is running"
+
+# @app.route('/create_account', methods=['POST'])
+# def create_account():
+#     data = request.get_json()
+#     name = data.get('name')
+#     balance = data.get('balance')
+#     result = bank.create_account(name, balance)
+#     return jsonify(result)
+
+
+# @app.route('/deposit', methods=['POST'])
+# def deposit_money():
+#     data = request.get_json()
+#     account = data.get('account')
+#     amount = data.get('amount')
+#     result = bank.deposit_money(account, amount)
+#     return jsonify(result)
+
+
+# @app.route('/withdraw', methods=['POST'])
+# def withdraw():
+#     data = request.get_json()
+#     account = data.get('account')
+#     amount = data.get('amount')    
+#     result = bank.withdraw_money(account, amount)
+#     return jsonify(result)
+
+
+# @app.route('/balance/<account>', methods=['GET'])
+# def get_balance(account):
+#     result = bank.check_balance(account)
+#     return jsonify(result)
+
+# if __name__ == '__main__':
+# app.run(debug=True)
+
+from flask import Flask, jsonify, request
 from bank import Bank
-account = Bank()
 
-while True:
+app = Flask(__name__)
 
-    print("\n1 Create Account")
-    print("2 Deposit Money")
-    print("3 Withdraw Money")
-    print("4 Check Balance")
-    print("5 View All Accounts")
-    print("6 delete account")
-    print("7 Exit")
+bank = Bank()
 
-    result = input("ENTER YOUR NUMBER HERE: ")
 
-    if result == "1":
+@app.route('/')
+def home():
+    return "Server is running"
 
-        account_holder = input("PLEASE ENTER YOUR NAME: ")
-        balance = int(input("ENTER INITIAL BALANCE: "))
-        account.create_account(account_holder, balance)
 
-    elif result == "2":
-        account_holder = input("ENTER ACCOUNT HOLDER NAME: ")
-        amount = int(input("ENTER DEPOSIT AMOUNT: "))
-        account.deposit_money(account_holder, amount)
+@app.route('/create_account', methods=['POST'])
+def create_account():
+    data = request.get_json()
 
-    elif result == "3":
-        account_holder = input("ENTER ACCOUNT HOLDER NAME: ")
-        amount = int(input("ENTER WITHDRAW AMOUNT: "))
-        account.withdraw_money(account_holder, amount)
+    name = data.get('name')
+    balance = data.get('balance')
 
-    elif result == "4":
-        account_holder = input("ENTER ACCOUNT HOLDER NAME: ")
-        account.check_balance(account_holder) 
+    result = bank.create_account(name, balance)
 
-    elif result == "5":
-        account.view_all_accounts()
+    return jsonify(result)
 
-    elif result == "6":
-        account_holder = input("ENTER ACCOUNT HOLDER NAME WANT TO DETETE: ")
-        account.delete_accounts(account_holder)
 
-    elif result == "7":
-        print("EXIT")   
-        break
+@app.route('/deposit', methods=['POST'])
+def deposit():
+    data = request.get_json()
 
-    else:
-        print("PLEASE ENTER CORRECT NUMBER")
+    account = data.get('account')
+    amount = data.get('amount')
+
+    result = bank.deposit_money(account, amount)
+
+    return jsonify(result)
+
+
+@app.route('/withdraw', methods=['POST'])
+def withdraw():
+    data = request.get_json()
+
+    account = data.get('account')
+    amount = data.get('amount')
+
+    result = bank.withdraw_money(account, amount)
+
+    return jsonify(result)
+
+
+@app.route('/balance/<account>', methods=['GET'])
+def get_balance(account):
+    result = bank.check_balance(account)
+
+    return jsonify(result)
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
+
+    

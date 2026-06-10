@@ -1,1 +1,22 @@
-[{"account_holder": "john", "balance": 999}, {"account_holder": "josh", "balance": 999}, {"account_holder": "ravi", "balance": 777}, {"account_holder": "ram ", "balance": 999}]
+[
+    {
+        "account_holder": "ram",
+        "balance": 2500
+    },
+    {
+        "account_holder": "shyam",
+        "balance": 500
+    },
+    {
+        "account_holder": "sdsddshyam",
+        "balance": 1500
+    },
+    {
+        "account_holder": null,
+        "balance": 500
+    },
+    {
+        "account_holder": "shaurya",
+        "balance": 1401
+    }
+]
