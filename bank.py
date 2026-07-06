@@ -1,136 +1,87 @@
 
-import json
-from bankmanager import Bankaccount
+import sqlite3
+from bankaccount import BankAccount
 
 
 class Bank:
     def __init__(self):
-        self.accounts = []
+        self.conn = sqlite3.connect("bank.db",check_same_thread=False)
+        self.create_table()
 
-        try:
-            self.load_data_from_file()
-        except FileNotFoundError:
-            pass
+    def create_table(self):
+         
+        data = """
+        CREATE TABLE IF NOT EXISTS accounts(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            balance INTEGER)"""
+        self.conn.execute(data)
+        self.conn.commit()
 
-    def save_to_file(self):
-        data = []
 
-        for account in self.accounts:
-            data.append(account.to_dict())
+    def create_account(self,name,balance):
+        if balance < 0 :
+            return "check your balance"
+        data = """
+        INSERT INTO accounts(name,balance) VALUES(?,?) """
+        cursor = self.conn.cursor()
+        cursor.execute(data,
+            (name,balance))
+        self.conn.commit()
+        return {"message":"Account created"}
 
-        with open("data.json", "w") as file:
-            json.dump(data, file, indent=4)
 
-    def load_data_from_file(self):
-        with open("data.json", "r") as file:
-            data = json.load(file)
-        for item in data:
-            account = Bankaccount(
-                item["account_holder"],
-                item["balance"]
-            )
-            self.accounts.append(account)
-
-    def create_account(self, account_holder, balance):
-        account = self.find_accounts(account_holder)
-        if account:
-            return {
-                "success": False,
-                "message": "Account already exists"
-            }
-        account = Bankaccount(account_holder, balance)
-        self.accounts.append(account)
-        self.save_to_file()
-        return {
-            "success": True,
-            "message": "Account created successfully",
-            "account_holder": account_holder,
-            "balance": balance
-        }
-
-    def deposit_money(self, account_holder, amount):
+    def deposit(self,account_id,amount):
+        if amount <= 0:
+           return "invalid amount"
         
-        account = self.find_accounts(account_holder)
-        if account is None:
-            return {
-                "success": False,
-                "message": "Account does not exist"
-            }
-        account.balance += amount
-        self.save_to_file()
-        return {
-            "success": True,
-            "message": "Amount deposited successfully",
-            "account_holder": account_holder,
-            "balance": account.balance
-        }
+        data = """ UPDATE accounts SET balance = balance + ? WHERE id = ?"""
+        cursor=self.conn.cursor()
+        cursor.execute(data,
+            (amount,account_id))
+        self.conn.commit()
+        return self.find_account(account_id)
 
-    def withdraw_money(self, account_holder, amount):
-        account = self.find_accounts(account_holder)
-        if not account:
-            return {
-                "success": False,
-                "message": "Account does not exist"
-            }
-        account.withdraw(amount)
-        self.save_to_file()
-        return {
-            "success": True,
-            "message": "Amount withdrawn successfully",
-            "account_holder": account_holder,
-            "balance": account.balance
-        }
-
-
-    def check_balance(self, account_holder):
-        account = self.find_accounts(account_holder)
-        if not account:
-            return {
-                "success": False,
-                "message": "Account does not exist"
-            }
-        return {
-            "success": True,
-            "account_holder": account_holder,
-            "balance": account.balance
-        }
-
-
-    def delete_accounts(self, account_holder):
-        account = self.find_accounts(account_holder)
-        if not account:
-            return {
-                "success": False,
-                "message": "Account does not exist"
-            }
-        self.accounts.remove(account)
-        self.save_to_file()
-        return {
-            "success": True,
-            "message": "Account deleted successfully"
-        }
-
-
-    def find_accounts(self, account_holder):
-        for account in self.accounts:
-            if account.account_holder == account_holder:
-                return account
-        return None
+       
+    def withdraw(self, account_id, amount):
+        check = self.find_account(account_id)
+        if "error" in check:
+            return check
+        if amount <= 0:
+            return {"error": "Invalid amount"}
+        if amount > check["balance"]:
+            return {"error": "Insufficient balance"}
+        data = """UPDATE accounts SET balance = balance - ? WHERE id = ? """
+        cursor = self.conn.cursor()
+        cursor.execute(data, (amount, account_id))
+        self.conn.commit()
+        return self.find_account(account_id)
     
-    def view_all_accounts(self):
-        if len(self.accounts) == 0:
-            return {
-                "success": False,
-                "message": "No accounts available"
-            }
-        accounts = []
-        for account in self.accounts:
-            accounts.append({
-                "account_holder": account.account_holder,
-                "balance": account.balance
-            })
-        return {
-            "success": True,
-            "message": "Our bank account holders list",
-            "accounts": accounts
-        }
+
+    def find_account(self,account_id):
+        data = """
+        SELECT * FROM accounts WHERE id = ? """
+        cursor=self.conn.cursor()
+        cursor.execute(data,(account_id,))
+        row=cursor.fetchone()
+        if row:
+            account=BankAccount(
+                row[0],
+                row[1],
+                row[2])
+            return account.to_dict()
+        return {"error":"Account not found"}
+
+    def get_all_accounts(self):
+        cursor=self.conn.cursor()
+        cursor.execute("SELECT * FROM accounts")
+        rows=cursor.fetchall()
+        accounts=[]
+        for row in rows:
+            account=BankAccount(
+                row[0],
+                row[1],
+                row[2])
+            accounts.append(
+                account.to_dict())
+        return accounts

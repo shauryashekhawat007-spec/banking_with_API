@@ -1,64 +1,49 @@
 
-from flask import Flask, jsonify, request
+from flask import Flask,request,jsonify
 from bank import Bank
-
 app = Flask(__name__)
-
 bank = Bank()
 
-
-@app.route('/')
-def home():
-    return "Server is running"
-
-
-@app.route('/create_account', methods=['POST'])
+@app.route("/create",methods=["POST"])
 def create_account():
-    data = request.get_json()
-
-    name = data.get('name')
-    balance = data.get('balance')
-
-    result = bank.create_account(name, balance)
-
+    data=request.json
+    result=bank.create_account(
+        data["name"],
+        data["balance"]
+    )
     return jsonify(result)
 
 
-@app.route('/deposit', methods=['POST'])
+@app.route("/deposit",methods=["POST"])
 def deposit():
-    data = request.get_json()
-
-    account = data.get('account')
-    amount = data.get('amount')
-
-    result = bank.deposit_money(account, amount)
-
+    data=request.json
+    result=bank.deposit(
+        data["account_id"],
+        data["balance"]
+    )
     return jsonify(result)
 
 
-@app.route('/withdraw', methods=['POST'])
+@app.route("/withdraw",methods =["POST"])
 def withdraw():
-    data = request.get_json()
-
-    account = data.get('account')
-    amount = data.get('amount')
-
-    result = bank.withdraw_money(account, amount)
-
+    data=request.json
+    result=bank.withdraw(
+        data["account_id"],
+        data["balance"]
+    )
     return jsonify(result)
 
-
-@app.route('/balance/<account>', methods=['GET'])
-def get_balance(account):
-    result = bank.check_balance(account)
+@app.route("/balance", methods =["GET"])
+def balance():
+    account_id = request.args.get("account_id")
+    result = bank.find_account(
+        int(account_id)
+    )
     return jsonify(result)
 
-@app.route('/view',methods=['GET'])
-def views():
-    result = bank.view_all_accounts()
-    return jsonify(result)
-print(app.url_map)
-if __name__ == '__main__':
-    app.run(debug=True)
-
-    
+@app.route("/accounts",methods =["GET"])
+def accounts():
+    return jsonify(
+        bank.get_all_accounts()
+    )
+app.run(debug=True)
